@@ -1,0 +1,444 @@
+<!DOCTYPE html>
+<!-- saved from url=(0021)http://172.16.11.244/ -->
+<html><head><meta http-equiv="Content-Type" content="text/html; charset=UTF-8">
+  
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>티켓피커</title>
+  <style>
+    body {
+      font-family: 'Malgun Gothic', sans-serif;
+      text-align: center;
+      padding: 16px 20px 24px;
+      background-color: #fae9a9;
+      color: #222;
+      margin: 0;
+      min-height: 100vh;
+      box-sizing: border-box;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+    }
+    .page-wrap {
+      width: 100%;
+      max-width: 940px;
+      margin: 0 auto;
+      transform: translateY(-18px);
+    }
+    .header {
+      width: 100%;
+      margin: 0 auto 14px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .header h2 {
+      margin: 0;
+      font-size: 23px;
+      color: #2b2619;
+    }
+    .help-btn {
+      width: 30px;
+      height: 30px;
+      padding: 0;
+      border-radius: 50%;
+      background: #4a4332;
+      color: #fff;
+      font-size: 15px;
+      font-weight: bold;
+      border: none;
+      cursor: pointer;
+    }
+    .dashboard-grid {
+      width: 100%;
+      display: grid;
+      grid-template-columns: 280px minmax(340px, 1.35fr);
+      column-gap: 28px;
+      row-gap: 22px;
+      align-items: stretch;
+    }
+    .left-col {
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 22px;
+    }
+    .box {
+      background: #ffffff;
+      padding: 15px 16px;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      box-sizing: border-box;
+    }
+    .box.extra-box {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .box.alarm-box {
+      background: #f2d8e2;
+      padding: 22px 24px;
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    h3 {
+      margin: 0 0 8px;
+      font-size: 16px;
+      color: #2d2428;
+    }
+    .alarm-box h3 {
+      font-size: 20px;
+      margin-bottom: 10px;
+    }
+    button.main-btn {
+      width: 100%;
+      padding: 10px;
+      margin: 4px 0;
+      font-size: 14.5px;
+      font-weight: bold;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+    }
+    .alarm-box button.main-btn {
+      padding: 13px;
+      font-size: 15.5px;
+      margin: 6px 0;
+    }
+    button.site-btn {
+      background: #b2d575;
+      color: #1f2e0d;
+    }
+    button.site-btn.active {
+      outline: 2px solid #2b2619;
+      filter: brightness(0.95);
+    }
+    button.alarm-btn {
+      background: #ebbccf;
+      color: #2d141e;
+      border: 1px solid #d49bb2;
+    }
+    button.test-btn {
+      background: #ffe082;
+      color: #3a2b00;
+      border: 1px solid #e0be55;
+    }
+    button.mute {
+      background: #d3d3d3;
+      color: #2b2b2b;
+    }
+    button.unmute {
+      background: #2980b9;
+      color: #fff;
+    }
+    button.temp {
+      background: #ffcd9d;
+      color: #3a230e;
+    }
+    button.luck {
+      background: #a0c069;
+      color: #1b290a;
+    }
+    .time-inputs {
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      gap: 6px;
+      margin: 10px 0;
+    }
+    .time-inputs input {
+      font-size: 20px;
+      padding: 8px 6px;
+      border: 1px solid #d4a6b8;
+      background: #fff;
+      border-radius: 8px;
+      width: 68px;
+      text-align: center;
+      font-weight: bold;
+    }
+    .time-sep {
+      font-size: 20px;
+      font-weight: bold;
+      color: #2d2428;
+    }
+    .status-text {
+      font-size: 13.5px;
+      color: #444;
+      margin: 3px 0;
+    }
+    .alarm-box .status-text {
+      font-size: 15px;
+      margin-bottom: 6px;
+    }
+    .info-box {
+      margin-top: 8px;
+      padding: 10px;
+      border-radius: 8px;
+      font-size: 13.5px;
+      font-weight: bold;
+      display: none;
+    }
+    .luck-result {
+      background: #eafaf1;
+      border: 1px solid #a9dfbf;
+      color: #145a32;
+    }
+    .temp-result {
+      background: #fff4e5;
+      border: 1px solid #f5cba7;
+      color: #6e2c00;
+    }
+    .modal-overlay {
+      display: none;
+      position: fixed;
+      top: 0; left: 0;
+      width: 100%; height: 100%;
+      background: rgba(0, 0, 0, 0.45);
+      z-index: 999;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      box-sizing: border-box;
+    }
+    .modal-box {
+      background: #fff;
+      width: 100%;
+      max-width: 320px;
+      border-radius: 12px;
+      padding: 18px;
+      text-align: left;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.2);
+      font-size: 13.5px;
+      line-height: 1.55;
+      color: #333;
+    }
+    .modal-title {
+      font-size: 15px;
+      font-weight: bold;
+      color: #2b2619;
+      margin-bottom: 12px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      border-bottom: 1px solid #eee;
+      padding-bottom: 8px;
+    }
+    .modal-item { margin-bottom: 14px; }
+    .close-btn {
+      width: 100%;
+      padding: 9px;
+      border: none;
+      border-radius: 6px;
+      background: #4a4332;
+      color: #fff;
+      font-size: 14px;
+      font-weight: bold;
+      cursor: pointer;
+    }
+    @media (max-width: 720px) {
+      body {
+        justify-content: flex-start;
+        padding: 14px 16px 20px;
+      }
+      .page-wrap {
+        transform: none;
+      }
+      .dashboard-grid {
+        grid-template-columns: 1fr;
+        row-gap: 18px;
+      }
+      .left-col {
+        gap: 18px;
+      }
+      .box.alarm-box {
+        padding: 18px 16px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="page-wrap">
+    <div class="header">
+      <h2>티켓피커</h2>
+      <button class="help-btn" onclick="openHelp()" title="도움말">?</button>
+    </div>
+
+    <div id="helpModal" class="modal-overlay" onclick="closeHelp()">
+      <div class="modal-box" onclick="event.stopPropagation()">
+        <div class="modal-title">
+          <span>사용 도움말</span>
+          <span style="cursor:pointer; color:#888;" onclick="closeHelp()">✕</span>
+        </div>
+        <div class="modal-item">- 화면에 표시되는 시간은 각 사이트의 표준 시간으로, 티켓팅을 하는 사이트를 선택하셔야만 보다 명확한 시간이 나타납니다.</div>
+        <div class="modal-item">- 기본으로 설정하신 티켓팅 시각 10초 전에 알람이 울립니다. 조용한 환경을 원하실 경우 소리 끄기를 꼭 선택바랍니다.</div>
+        <div class="modal-item" style="margin-bottom:16px;">- 티켓팅 시간 설정 후 오랜 시간 뒤에 작동할 경우 시간에 오차가 발생할 수 있으니 꼭 시작 5분 전에 사이트 새로고침을 권장합니다.</div>
+        <button class="close-btn" onclick="closeHelp()">확인</button>
+      </div>
+    </div>
+
+    <div class="dashboard-grid">
+      <div class="left-col">
+        <div class="box">
+          <h3>티켓팅 사이트 선택</h3>
+          <p class="status-text">현재 모드: <b id="currentMode">Ticketlink</b></p>
+          <p class="status-text">오차 보정: <b id="offsetMs">10 ms</b></p>
+          <button class="main-btn site-btn" id="site-0" onclick="selectSite(0)">NOL 티켓 (인터파크)</button>
+          <button class="main-btn site-btn" id="site-1" onclick="selectSite(1)">YES24 티켓</button>
+          <button class="main-btn site-btn active" id="site-2" onclick="selectSite(2)">티켓링크</button>
+          <button class="main-btn site-btn" id="site-3" onclick="selectSite(3)">멜론티켓</button>
+        </div>
+
+        <div class="box extra-box">
+          <button class="main-btn temp" onclick="showTemp()">오늘의 기온</button>
+          <button class="main-btn luck" onclick="showLuck()">🍀 행운의 메세지</button>
+          <div id="tempBox" class="info-box temp-result" style="display: block;">온도 26.9°C / 습도 23%</div>
+          <div id="luckBox" class="info-box luck-result" style="display: block;">당신은 오늘 올콘 티켓을 잡을 거에요!</div>
+        </div>
+      </div>
+
+      <div class="box alarm-box">
+        <h3>티켓팅 목표 시각 설정</h3>
+        <p class="status-text">현재 시각: <b id="nowClock">22:11:35.738</b></p>
+        <p class="status-text">알람: <b id="alarmState">ON (21:57:30)</b> / 소리: <b id="soundState">꺼짐</b></p>
+        <form onsubmit="saveAlarm(event)">
+          <div class="time-inputs">
+            <input type="number" id="hhInput" min="0" max="23" value="20" required="">
+            <span class="time-sep">:</span>
+            <input type="number" id="mmInput" min="0" max="59" value="00" required="">
+            <span class="time-sep">:</span>
+            <input type="number" id="ssInput" min="0" max="59" value="00" required="">
+          </div>
+          <button class="main-btn alarm-btn" type="submit">목표 시각 저장 및 알람 켜기</button>
+        </form>
+        <button class="main-btn test-btn" onclick="testBuzzer()">부저 소리 테스트 (2초)</button>
+        <button class="main-btn unmute" id="muteBtn" onclick="toggleMute()">소리 켜기</button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const luckMessages = [
+      "당신은 오늘 포도알 천국에 빠지실 거에요🍇",
+      "당신은 오늘 대기번호 1자리 수를 받을 거에요1️⃣",
+      "우와〜 콘서트 1열은 당신의 것❤️",
+      "당신은 오늘 올콘 티켓을 잡을 거에요!",
+      "가장 큰 행운의 신이 당신에게 깃들길🪽"
+    ];
+
+    let isEditingTime = false;
+
+    function pad2(v) {
+      return String(Math.max(0, parseInt(v || 0, 10))).padStart(2, '0');
+    }
+
+    function renderState(data) {
+      document.getElementById('currentMode').innerText = data.siteName;
+      document.getElementById('offsetMs').innerText = data.offsetMs + ' ms';
+      document.getElementById('nowClock').innerText = data.nowClockMs;
+      document.getElementById('alarmState').innerText = (data.alarmEnabled ? 'ON' : 'OFF') + ' (' + data.alarmTime + ')';
+      document.getElementById('soundState').innerText = data.soundMuted ? '꺼짐' : '켜짐';
+
+      const hhEl = document.getElementById('hhInput');
+      const mmEl = document.getElementById('mmInput');
+      const ssEl = document.getElementById('ssInput');
+      const anyFocused = (document.activeElement === hhEl || document.activeElement === mmEl || document.activeElement === ssEl);
+
+      if (!isEditingTime && !anyFocused) {
+        const parts = (data.alarmTime || '20:00:00').split(':');
+        hhEl.value = pad2(parts[0] || 20);
+        mmEl.value = pad2(parts[1] || 0);
+        ssEl.value = pad2(parts[2] || 0);
+      }
+
+      const muteBtn = document.getElementById('muteBtn');
+      if (data.soundMuted) {
+        muteBtn.innerText = '소리 켜기';
+        muteBtn.className = 'main-btn unmute';
+      } else {
+        muteBtn.innerText = '소리 끄기';
+        muteBtn.className = 'main-btn mute';
+      }
+
+      for (let i = 0; i < 4; i++) {
+        const btn = document.getElementById('site-' + i);
+        if (btn) {
+          if (i === data.siteIdx) btn.classList.add('active');
+          else btn.classList.remove('active');
+        }
+      }
+    }
+
+    async function loadState() {
+      const res = await fetch('/api/state');
+      const data = await res.json();
+      renderState(data);
+    }
+
+    async function selectSite(idx) {
+      const res = await fetch('/api/site?idx=' + idx, { method: 'POST' });
+      const data = await res.json();
+      renderState(data);
+    }
+
+    async function saveAlarm(e) {
+      e.preventDefault();
+      isEditingTime = false;
+      const h = Math.min(23, Math.max(0, parseInt(document.getElementById('hhInput').value || 0, 10)));
+      const m = Math.min(59, Math.max(0, parseInt(document.getElementById('mmInput').value || 0, 10)));
+      const s = Math.min(59, Math.max(0, parseInt(document.getElementById('ssInput').value || 0, 10)));
+      const t = pad2(h) + ':' + pad2(m) + ':' + pad2(s);
+
+      const res = await fetch('/api/alarm?time=' + encodeURIComponent(t), { method: 'POST' });
+      const data = await res.json();
+      renderState(data);
+      alert('목표 시각 저장됨 (' + t + ')');
+    }
+
+    async function testBuzzer() {
+      await fetch('/api/buzzer-test', { method: 'POST' });
+    }
+
+    async function toggleMute() {
+      const res = await fetch('/api/mute', { method: 'POST' });
+      const data = await res.json();
+      renderState(data);
+    }
+
+    async function showTemp() {
+      const res = await fetch('/api/temp');
+      const data = await res.json();
+      const box = document.getElementById('tempBox');
+      box.innerText = data.temp;
+      box.style.display = 'block';
+    }
+
+    function showLuck() {
+      const idx = Math.floor(Math.random() * luckMessages.length);
+      const box = document.getElementById('luckBox');
+      box.innerText = luckMessages[idx];
+      box.style.display = 'block';
+    }
+
+    function openHelp() {
+      document.getElementById('helpModal').style.display = 'flex';
+    }
+    function closeHelp() {
+      document.getElementById('helpModal').style.display = 'none';
+    }
+
+    window.addEventListener('DOMContentLoaded', () => {
+      ['hhInput', 'mmInput', 'ssInput'].forEach(id => {
+        const el = document.getElementById(id);
+        el.addEventListener('focus', () => { isEditingTime = true; });
+        el.addEventListener('input', () => { isEditingTime = true; });
+        el.addEventListener('blur', () => { isEditingTime = false; });
+      });
+      loadState();
+      setInterval(loadState, 1000);
+    });
+  </script>
+
+
+</body></html>
